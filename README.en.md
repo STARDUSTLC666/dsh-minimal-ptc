@@ -2,9 +2,9 @@
 
 # Minimal PTC
 
-> **Run multi-step tool tasks with minimal prompting and clean code orchestration.**
+> **Use a short script to call tools, filter their output and pass results to the next step.**
 
-Minimal PTC session preset plugin for DeepSeek Harness (`>=0.2.2-rc.3`): pairs a lean system prompt with Python/TypeScript `run_code` orchestration while preserving host safety and subagent constraints.
+Select the minimal session preset in DeepSeek Harness and use `run_code` with Python or TypeScript. Git Bash is supported on Windows. The host still controls tool permissions and subagent restrictions. Requires DSH `>=0.2.2-rc.3`.
 
 [![npm](https://img.shields.io/npm/v/dsh-minimal-ptc)](https://www.npmjs.com/package/dsh-minimal-ptc) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-minimal-ptc-downloads.svg)](https://www.npmjs.com/package/dsh-minimal-ptc) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-minimal-ptc-total-downloads.svg)](https://www.npmjs.com/package/dsh-minimal-ptc)
 

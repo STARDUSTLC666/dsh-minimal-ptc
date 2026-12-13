@@ -2,9 +2,9 @@
 
 # Minimal PTC
 
-> **用极简提示与代码编排，干净高效地完成多步工具任务。**
+> **把需要反复调用工具、筛选结果的任务写成一段代码。**
 
-DeepSeek Harness（`>=0.2.2-rc.3`）极简 PTC 会话预设插件：精简系统提示词，通过官方 `run_code` 编排 Python / TypeScript 工具调用，完整保留宿主安全与子代理约束。
+在 DeepSeek Harness 中选用精简会话预设，通过 `run_code` 用 Python 或 TypeScript 调用工具、处理返回值。Windows 下支持 Git Bash，工具权限和子代理限制继续由宿主管理。需要 DSH `>=0.2.2-rc.3`。
 
 [![npm](https://img.shields.io/npm/v/dsh-minimal-ptc)](https://www.npmjs.com/package/dsh-minimal-ptc) [![downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-minimal-ptc-downloads.svg)](https://www.npmjs.com/package/dsh-minimal-ptc) [![total downloads](https://raw.githubusercontent.com/STARDUSTLC666/dsh-suite/npm-downloads/assets/dsh-minimal-ptc-total-downloads.svg)](https://www.npmjs.com/package/dsh-minimal-ptc)
 
