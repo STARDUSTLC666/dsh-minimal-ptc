@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.6.29 (2026-12-29)
+
+- 修复 DSH 0.4.0-rc.1 挂载极简 PTC 预设时引用已移除模块的问题。使用宿主提供的工具注册表，保留旧版执行器和工具展示路径。
+- Select the host’s PTC tool registry when available and skip the retired workflow and Ralph modules on DSH 0.4. Keep the legacy executor and presentation paths for older hosts.
+
 ## 0.6.28 (2026-12-29)
 
 - 升级共享更新组件至 0.2.14。在支持按包名筛选的 DSH 上，周期检查只读取受管插件，减少空闲时的主线程停顿。见 [dsh-suite#3](https://github.com/STARDUSTLC666/dsh-suite/issues/3)。

@@ -35,20 +35,53 @@ test('现代与兼容预设保留官方定时能力、子代理限制及极简�
   }
 })
 
-test('alpha.3 activates one executor and one child-discovery provider without importing removed exports',()=>{
- const schema=yaml.DEFAULT_SCHEMA.extend([new yaml.Type('tag:yaml.org,2002:js',{kind:'scalar',construct:value=>({expression:value})})]);
- for(const file of ['../ptc-minimal.patch.yml','../presets/ptc-minimal/agent.cordis.yml']){
-  const doc=yaml.load(readFileSync(new URL(file,import.meta.url),'utf8'),{schema}),rows=file.includes('patch')?doc[0].insert[0].config.plugins:doc;
-  for(const modern of [false,true]){
-   const ctx={get:name=>name==='tools'&&modern?{setExecutor(){}}:undefined};
-   const active=list=>list.flatMap(row=>{const disabled=row.disabled?.expression?new Function('ctx','return ('+row.disabled.expression+')')(ctx):row.disabled===true;return disabled?[]:[row,...(row.group?active(row.config):[])]});
-   const enabled=active(rows);
-   assert.equal(enabled.some(row=>row.name==='@deepseek-ai/dsh-tool-executor-ptc'),modern);
-   assert.equal(enabled.some(row=>row.name==='@deepseek-ai/dsh-agent-tool-presentation'),!modern);
-   assert.equal(enabled.some(row=>row.name==='@deepseek-ai/dsh-tool-subagent-control/list-agents'),false);
-   assert.equal(enabled.filter(row=>row.name==='@deepseek-ai/dsh-tool-subagent-control').length,1);
-   assert.equal(enabled.filter(row=>row.name==='@deepseek-ai/dsh-tool-subagent').length,2);
-   assert.equal(enabled.filter(row=>row.name==='@deepseek-ai/dsh-tool-subagent'&&row.config.modelDiscovery===true).length,1);
-  }
- }
-});
+const expressionSchema = yaml.DEFAULT_SCHEMA.extend([
+  new yaml.Type('tag:yaml.org,2002:js', { kind: 'scalar', construct: expression => ({ expression }) }),
+])
+function activeRows(rows, tools, platform) {
+  const ctx = { get: name => name === 'tools' ? tools : undefined }
+  return rows.flatMap(row => {
+    const disabled = row.disabled?.expression
+      ? new Function('ctx', 'process', 'return (' + row.disabled.expression + ')')(ctx, { platform })
+      : row.disabled === true
+    if (disabled) return []
+    return [row, ...(row.group ? activeRows(row.config, tools, platform) : [])]
+  })
+}
+
+const ptcImplementations = [
+  '@deepseek-ai/dsh-agent-tool-presentation',
+  '@deepseek-ai/dsh-tool-executor-ptc',
+  '@deepseek-ai/dsh-tool-registry-ptc',
+]
+const cases = [
+  ['legacy', undefined, ptcImplementations[0], true],
+  ['0.2.2-rc.3', { setExecutor() {} }, ptcImplementations[1], true],
+  ['0.3.0-rc.3', { setRoot() {}, registered() {} }, ptcImplementations[2], true],
+  ['0.4.0-rc.1', { setRoot() {}, getRegistration() {} }, ptcImplementations[2], false],
+  ['overlapping APIs', { setRoot() {}, setExecutor() {}, getRegistration() {} }, ptcImplementations[2], false],
+]
+
+for (const [version, tools, provider, workflows] of cases) {
+  test('PTC uses one host provider and compatible delegation tools on ' + version, () => {
+    for (const file of ['../ptc-minimal.patch.yml', '../presets/ptc-minimal/agent.cordis.yml']) {
+      const doc = yaml.load(readFileSync(new URL(file, import.meta.url), 'utf8'), { schema: expressionSchema })
+      const declarative = file.endsWith('.patch.yml')
+      const rows = declarative ? doc[0].insert[0].config.plugins : doc
+      for (const platform of ['linux', 'win32']) {
+        const enabled = activeRows(rows, tools, platform)
+        const names = enabled.map(row => row.name)
+        assert.deepEqual(names.filter(name => ptcImplementations.includes(name)), [provider])
+        const workflow = declarative ? 'workflow-ptc' : 'workflow-worker-thread'
+        assert.equal(names.includes('@deepseek-ai/dsh-' + workflow), workflows)
+        assert.equal(names.includes('@deepseek-ai/dsh-tool-ralph'), workflows)
+        assert.equal(names.includes('@deepseek-ai/dsh-tool-workflow'), false)
+        assert.equal(names.includes('@deepseek-ai/dsh-tool-subagent-control/list-agents'), false)
+        assert.equal(names.filter(name => name === '@deepseek-ai/dsh-tool-subagent-control').length, 1)
+        const children = enabled.filter(row => row.name === '@deepseek-ai/dsh-tool-subagent')
+        assert.deepEqual(children.map(row => row.config.provider), ['spawn', 'fork'])
+        assert.equal(children.filter(row => row.config.modelDiscovery === true).length, 1)
+      }
+    }
+  })
+}

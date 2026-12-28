@@ -10,7 +10,7 @@ Scheduling tools wait for the host's `schedule` service to activate, avoiding pr
 
 ## Install and use
 
-Version 0.6.x requires **Harness 0.2.2-rc.3 or later**. The current comparison uses official **0.2.2-rc.3** source. Use `dsh-minimal-ptc@0.4.7` on Harness 0.1.5/0.1.6, or another matching older release.
+Version 0.6.x requires **Harness 0.2.2-rc.3 or later**. The preset selects the host PTC implementation by the available tools API. DSH 0.2.2-rc.3 uses the executor. DSH 0.3 and 0.4 use the PTC registry. Use `dsh-minimal-ptc@0.4.7` on Harness 0.1.5/0.1.6, or another matching older release.
 
 ```bash
 dsh plugin --profile web add dsh-minimal-ptc
@@ -30,7 +30,7 @@ The following extensions make its defaults differ from the stock PTC preset:
 
 - The minimal prompt does not automatically include project AGENTS.md. Rules written by Dream therefore do not automatically enter this mode's context.
 - Windows adds Git Bash and the official persistent PowerShell, while disabling the one-shot PowerShell entry.
-- Ralph (`tool-ralph`) and its underlying `workflow-ptc` engine are enabled; the official PTC preset disables `tool-ralph` by default.
+- DSH 0.2.2 and 0.3 enable Ralph (`tool-ralph`) and its `workflow-ptc` engine in this preset. DSH 0.4 removed both packages. The preset skips them on those hosts and keeps `run_code`, `subagent` and `subagent_fork` available.
 - Codex, Claude, plugin management, and generic `tool-workflow` (`disabled: true`) remain disabled, matching their official defaults.
 
 The host provides tool implementations. The plugin does not bundle a second core runtime or override host approval policy. See [validation records](VALIDATION.md) for the scope of the comparison.

@@ -10,7 +10,7 @@
 
 ## 安装和使用
 
-0.6.x 需要 **Harness 0.2.2-rc.3 及以上**，当前对照 **0.2.2-rc.3** 的官方源码。仍使用更早 Harness 时，请安装对应旧版（Harness 0.1.5/0.1.6 用 `dsh-minimal-ptc@0.4.7`）。
+0.6.x 需要 **Harness 0.2.2-rc.3 及以上**。预设根据宿主工具接口选择 PTC 实现。DSH 0.2.2-rc.3 使用执行器，0.3 和 0.4 使用 PTC 工具注册表。仍使用更早 Harness 时，请安装对应旧版（Harness 0.1.5/0.1.6 用 `dsh-minimal-ptc@0.4.7`）。
 
 ```bash
 dsh plugin --profile web add dsh-minimal-ptc
@@ -32,7 +32,7 @@ SDK 大小随启用的工具数量增长，因此会比纯粹一句话的 Minima
 
 - 使用极简提示词，不自动注入项目 AGENTS.md。Dream 写入的项目规则也不会因此自动进入这个模式的上下文。
 - Windows 增加 Git Bash 和官方持久 PowerShell；停用官方一次性 PowerShell 入口。
-- 启用 Ralph（`tool-ralph`）及其所需的底层 `workflow-ptc` 引擎；官方 PTC 默认关闭 `tool-ralph`。
+- 在 DSH 0.2.2 和 0.3 上，极简预设启用 Ralph（`tool-ralph`）和 `workflow-ptc` 引擎。DSH 0.4 已移除这两个包，预设会跳过它们，保留 `run_code`、`subagent` 和 `subagent_fork`。
 - Codex、Claude、插件管理与通用 `tool-workflow`（`disabled: true`）的默认开关仍与官方一致，保持关闭。
 
 工具实现由宿主提供，插件不捆绑另一份核心运行时，也不覆盖宿主审批规则。核对范围见[验证记录](VALIDATION.md)。

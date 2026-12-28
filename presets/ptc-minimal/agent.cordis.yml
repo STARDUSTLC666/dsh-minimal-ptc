@@ -241,8 +241,11 @@
         toolName: subagent_claude_code
         maxDepth: provider-managed
 
+    # DSH 0.4 replaced registered() with getRegistration() and retired
+    # both the workflow provider and Ralph. Keep subagent tools available.
     - id: workflow-worker-thread
       name: '@deepseek-ai/dsh-workflow-worker-thread'
+      disabled: !!js typeof ctx.get('tools')?.setRoot === 'function' && typeof ctx.get('tools')?.getRegistration === 'function'
       config:
         provider: spawn
 
@@ -254,6 +257,7 @@
 
     - id: tool-ralph
       name: '@deepseek-ai/dsh-tool-ralph'
+      disabled: !!js typeof ctx.get('tools')?.setRoot === 'function' && typeof ctx.get('tools')?.getRegistration === 'function'
       config:
         subagentProvider: spawn
         maxRounds: 64
@@ -281,17 +285,20 @@
 # PTC for this agent alone. The row waits for the host's `codeRuntime`
 # rather than assuming it: a deployment that composes no TypeScript runtime
 # fails this preset at mount, naming this id, instead of at the first request.
+# Pick exactly one host implementation. Prefer setRoot if both APIs exist.
 - id: tool-presentation
   name: '@deepseek-ai/dsh-agent-tool-presentation'
-  disabled: !!js typeof ctx.get('tools')?.setExecutor === 'function'
+  disabled: !!js typeof ctx.get('tools')?.setRoot === 'function' || typeof ctx.get('tools')?.setExecutor === 'function'
   config:
     mode: ptc
 
-# alpha.3 selects an executor in this agent's scope. Older hosts keep the
-# presentation row above; the generated SDK and permission pipeline stay native.
 - id: tool-executor-ptc
   name: '@deepseek-ai/dsh-tool-executor-ptc'
-  disabled: !!js typeof ctx.get('tools')?.setExecutor !== 'function'
+  disabled: !!js typeof ctx.get('tools')?.setRoot === 'function' || typeof ctx.get('tools')?.setExecutor !== 'function'
+
+- id: tool-registry-ptc
+  name: '@deepseek-ai/dsh-tool-registry-ptc'
+  disabled: !!js typeof ctx.get('tools')?.setRoot !== 'function'
 
 # Official `ptc` parity rows (0.1.6): the deliverables presenter and the
 # plugin-manager tools (off by default, mirroring the official preset).
